@@ -120,6 +120,10 @@ msgstr ""
 msgid "Your payment has not been completed. You can return to checkout to continue."
 msgstr ""
 
+#: src/Checkout/PaymentReturnController.php:66
+msgid "Your payment was not completed. Please try again or choose another payment method."
+msgstr ""
+
 #: src/Checkout/PaymentReceipt.php:30
 msgid "Try again"
 msgstr ""

@@ -44,9 +44,14 @@ jobs:
             exit 1
           fi
           docker compose exec -T app wp core install --url=http://localhost --title=ICEPAY-CI --admin_user=admin --admin_password=ci-only-password --admin_email=ci@example.invalid --skip-email
-          docker compose exec -T app wp plugin install woocommerce --activate
-          docker compose exec -T app wp plugin activate icepay-for-woocommerce
+          docker compose exec -T app wp plugin install woocommerce
+          docker compose exec -T app wp plugin activate woocommerce
+          docker compose exec -T app wp plugin is-active woocommerce --skip-plugins
+          # Keep WooCommerce active, but avoid booting it in the ICEPAY activation process.
+          docker compose exec -T app wp plugin activate icepay-for-woocommerce --skip-plugins=woocommerce
+          docker compose exec -T app wp plugin is-active icepay-for-woocommerce --skip-plugins
           docker compose exec -T app wp option update woocommerce_custom_orders_table_enabled yes
+          docker compose exec -T app wp eval 'if (!class_exists("Icepay\\WooCommerce\\Icepay") || !class_exists("WooCommerce")) WP_CLI::error("ICEPAY or WooCommerce failed to load.");'
       - run: composer test
       - name: Browser attribution checks
         env:

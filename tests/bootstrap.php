@@ -7,9 +7,9 @@ use Icepay\WooCommerce\Checkout\PaymentRetryController;
 class IcepayTestReturnRedirect extends RuntimeException {}
 
 class IcepayTestIntegration extends PaymentReturnController {
-	public ?int $redirectedOrder = null;
-	protected function redirectPaymentReturn( WC_Order $order ): void {
-		$this->redirectedOrder = $order->get_id();
+	public ?string $redirectedUrl = null;
+	protected function redirectTo( string $url ): void {
+		$this->redirectedUrl = $url;
 		throw new IcepayTestReturnRedirect();
 	}
 	public function redirect(): void { $this->handle(); }
