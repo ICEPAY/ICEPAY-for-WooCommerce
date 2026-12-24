@@ -179,6 +179,9 @@ msgstr "Je bestelling is ontvangen. Je betaling wordt nog bevestigd; betaal niet
 msgid "Your payment has not been completed. You can return to checkout to continue."
 msgstr "Je betaling is niet voltooid. Je kunt terugkeren naar de checkout om verder te gaan."
 
+msgid "Your payment was not completed. Please try again or choose another payment method."
+msgstr "Je betaling is niet afgerond. Probeer het opnieuw of kies een andere betaalmethode."
+
 msgid "Your payment is already being processed. Please wait before trying again."
 msgstr "Je betaling wordt al verwerkt. Wacht even voordat je het opnieuw probeert."
 

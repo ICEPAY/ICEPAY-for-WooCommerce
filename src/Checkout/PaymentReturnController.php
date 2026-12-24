@@ -37,14 +37,16 @@ class PaymentReturnController {
 			if ( $key === '' ) {
 				wc_add_notice( __( 'This payment attempt could not be verified. Please check your order or contact the store.', 'icepay-for-woocommerce' ), 'notice' );
 				$this->redirectPaymentReturn( $order );
-				return;
 			}
 		}
+		$started = false;
 		if ( ! $order->is_paid() && ! $order->get_date_paid() && $key !== '' ) {
 			try {
 				$result = $this->statusHandler->refresh( $order, $key );
 				if ( is_wp_error( $result ) ) {
 					wc_add_notice( __( 'Your payment is being confirmed. Please do not pay again while we check it.', 'icepay-for-woocommerce' ), 'notice' );
+				} else {
+					$started = $result['status'] === 'started';
 				}
 			} catch ( \Throwable $exception ) {
 				( new Log() )->error( 'Unable to confirm payment on return.', [ 'order' => $order->get_id(), 'message' => $exception->getMessage() ] );
@@ -52,13 +54,28 @@ class PaymentReturnController {
 			}
 		}
 		$refreshed = wc_get_order( $order->get_id() );
-		if ( $refreshed ) { $this->redirectPaymentReturn( $refreshed ); }
+		if ( ! $refreshed ) {
+			return;
+		}
+		// A browser return can belong to an older attempt or arrive after a webhook.
+		if ( $started && Order::isIcepay( $refreshed ) && $key === Order::activeKey( $refreshed )
+			&& ( Order::getAttempts( $refreshed )[ $key ]['status'] ?? '' ) === 'started'
+			&& $refreshed->needs_payment() && ! $refreshed->get_date_paid()
+			&& ! $refreshed->get_meta( '_icepay_creation_uncertain' ) ) {
+			wc_add_notice( __( 'Your payment was not completed. Please try again or choose another payment method.', 'icepay-for-woocommerce' ), 'notice' );
+			$this->redirectTo( $refreshed->get_checkout_payment_url() );
+		}
+		$this->redirectPaymentReturn( $refreshed );
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 
 	protected function redirectPaymentReturn( \WC_Order $order ): void {
+		$this->redirectTo( apply_filters( 'woocommerce_get_return_url', $order->get_checkout_order_received_url(), $order ) );
+	}
+
+	protected function redirectTo( string $url ): void {
 		header( 'Referrer-Policy: no-referrer' );
-		wp_safe_redirect( apply_filters( 'woocommerce_get_return_url', $order->get_checkout_order_received_url(), $order ) );
+		wp_safe_redirect( $url );
 		exit;
 	}
 }

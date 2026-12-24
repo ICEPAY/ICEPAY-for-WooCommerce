@@ -25,7 +25,7 @@ foreach ( [ 'external_gateway_a', 'external_gateway_b', 'external_gateway_c' ] a
 	$payments[ $p['key'] ]['status'] = 'completed';
 	$_GET = [ 'via-icepay' => '1', 'key' => $order->get_order_key() ];
 	try { $integration->redirect(); } catch ( IcepayTestReturnRedirect $exception ) {}
-	$assert( $integration->redirectedOrder === $order->get_id(), $provider . ': historical ICEPAY return uses referrer-safe redirect' );
+	$assert( $integration->redirectedUrl === $order->get_checkout_order_received_url(), $provider . ': historical ICEPAY return uses referrer-safe redirect' );
 	$_GET = [ 'icepay-retry' => $order->get_id(), 'key' => $order->get_order_key(), '_wpnonce' => wp_create_nonce( 'icepay-retry-' . $order->get_id() ) ];
 	$integration->retryPayment();
 	$assert( ! wc_get_order( $order->get_id() )->is_paid() && wc_get_order( $order->get_id() )->get_payment_method() === $provider, $provider . ': old return and retry links cannot act on switched order' );

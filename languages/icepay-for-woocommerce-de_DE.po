@@ -179,6 +179,9 @@ msgstr "Ihre Bestellung ist eingegangen. Ihre Zahlung wird noch bestätigt; bitt
 msgid "Your payment has not been completed. You can return to checkout to continue."
 msgstr "Ihre Zahlung wurde nicht abgeschlossen. Sie können zur Kasse zurückkehren, um fortzufahren."
 
+msgid "Your payment was not completed. Please try again or choose another payment method."
+msgstr "Ihre Zahlung wurde nicht abgeschlossen. Bitte versuchen Sie es erneut oder wählen Sie eine andere Zahlungsmethode."
+
 msgid "Your payment is already being processed. Please wait before trying again."
 msgstr "Ihre Zahlung wird bereits verarbeitet. Bitte warten Sie, bevor Sie es erneut versuchen."
 
