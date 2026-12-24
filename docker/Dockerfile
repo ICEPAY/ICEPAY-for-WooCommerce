@@ -3,6 +3,9 @@ FROM wordpress:latest
 ENV DOCKER_ID=1000
 RUN usermod -u ${DOCKER_ID} www-data && groupmod -g ${DOCKER_ID} www-data
 
+# Increase memory limit for WooCommerce, default is 128M, WooCommerce recommends 512M
+RUN echo 'memory_limit=512M' > /usr/local/etc/php/conf.d/woocommerce.ini
+
 # Install MailHog's mhsendmail
 RUN curl --location --output /usr/local/bin/mhsendmail https://github.com/mailhog/mhsendmail/releases/download/v0.2.0/mhsendmail_linux_amd64 && \
     chmod a+x /usr/local/bin/mhsendmail
